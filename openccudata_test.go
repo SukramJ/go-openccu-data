@@ -19,6 +19,7 @@ func TestSnapshotCarriesCoreArchives(t *testing.T) {
 		"translation_extract.json.gz",
 		"easymode_extract.json.gz",
 		"device_semantics.json",
+		"feature_catalog.json",
 		"profiles/_receiver_type_aliases.json",
 	} {
 		if _, err := ReadFile(name); err != nil {
@@ -98,6 +99,57 @@ func TestSnapshotCarriesDeviceImages(t *testing.T) {
 		}
 		if !bytes.HasPrefix(raw, pngMagic) {
 			t.Errorf("ReadFile(%q): not a PNG", name)
+		}
+	}
+}
+
+// TestFeatureCatalogDecodes pins the catalog contract consumers rely
+// on: every feature carries one cell per variant/path combination,
+// keys are unique and the enums hold the documented values.
+func TestFeatureCatalogDecodes(t *testing.T) {
+	cat, err := LoadFeatureCatalog()
+	if err != nil {
+		t.Fatalf("LoadFeatureCatalog: %v", err)
+	}
+	if len(cat.Features) == 0 || len(cat.Variants) == 0 {
+		t.Fatalf("catalog decoded empty: %d features, %d variants", len(cat.Features), len(cat.Variants))
+	}
+	want := map[string]struct{}{}
+	for vk, v := range cat.Variants {
+		for _, p := range v.Paths {
+			if _, ok := cat.Paths[p]; !ok {
+				t.Errorf("variant %s: unknown path %q", vk, p)
+			}
+			want[vk+"/"+p] = struct{}{}
+		}
+	}
+	statuses := map[string]bool{"supported": true, "unsupported": true, "conditional": true}
+	deliveries := map[string]bool{"push": true, "poll": true, "hybrid": true, "on_demand": true}
+	seen := map[string]bool{}
+	for _, f := range cat.Features {
+		if seen[f.Key] {
+			t.Errorf("duplicate key %s", f.Key)
+		}
+		seen[f.Key] = true
+		if !deliveries[f.Delivery] {
+			t.Errorf("%s: delivery %q", f.Key, f.Delivery)
+		}
+		if f.Name["en"] == "" || f.Name["de"] == "" {
+			t.Errorf("%s: name needs en and de", f.Key)
+		}
+		if len(f.Support) != len(want) {
+			t.Errorf("%s: %d cells, want %d", f.Key, len(f.Support), len(want))
+		}
+		for ck, c := range f.Support {
+			if _, ok := want[ck]; !ok {
+				t.Errorf("%s: unknown cell %s", f.Key, ck)
+			}
+			if !statuses[c.Status] {
+				t.Errorf("%s/%s: status %q", f.Key, ck, c.Status)
+			}
+			if (c.Status == "conditional") != (len(c.Requires) > 0) {
+				t.Errorf("%s/%s: requires only and always on conditional cells", f.Key, ck)
+			}
 		}
 	}
 }

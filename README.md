@@ -19,6 +19,7 @@ import openccudata "sukramj.dev/go-openccu-data"
 
 raw, err := openccudata.ReadFile("translation_extract.json.gz")
 models := openccudata.DoorbellModels() // curated device semantics
+cat, err := openccudata.LoadFeatureCatalog() // curated backend feature catalog
 ```
 
 Primary consumer:
