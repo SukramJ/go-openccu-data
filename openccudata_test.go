@@ -8,6 +8,7 @@ import (
 	"compress/gzip"
 	"encoding/json"
 	"io"
+	"strings"
 	"testing"
 )
 
@@ -20,6 +21,8 @@ func TestSnapshotCarriesCoreArchives(t *testing.T) {
 		"easymode_extract.json.gz",
 		"device_semantics.json",
 		"feature_catalog.json",
+		"diagnosis_catalog.json",
+		"redaction_rules.json",
 		"profiles/_receiver_type_aliases.json",
 	} {
 		if _, err := ReadFile(name); err != nil {
@@ -151,5 +154,97 @@ func TestFeatureCatalogDecodes(t *testing.T) {
 				t.Errorf("%s/%s: requires only and always on conditional cells", f.Key, ck)
 			}
 		}
+	}
+}
+
+func TestDiagnosisCatalogDecodes(t *testing.T) {
+	cat, err := LoadDiagnosisCatalog()
+	if err != nil {
+		t.Fatalf("LoadDiagnosisCatalog: %v", err)
+	}
+	if len(cat.Codes) == 0 {
+		t.Fatal("catalogue decoded empty")
+	}
+	if cat.Fallback.Summary["en"] == "" || cat.Fallback.Summary["de"] == "" {
+		t.Error("fallback summary needs en and de")
+	}
+	for code, d := range cat.Codes {
+		if d.Parent != nil {
+			if _, ok := cat.Codes[*d.Parent]; !ok {
+				t.Errorf("%s: parent %q is not a code", code, *d.Parent)
+			}
+		}
+		if len(d.Kinds) == 0 || len(d.Steps) == 0 || d.Summary["en"] == "" || d.Summary["de"] == "" {
+			t.Errorf("%s: kinds, steps and an en/de summary are required", code)
+		}
+	}
+}
+
+func TestDiagnosisFixturesNameCatalogueCodes(t *testing.T) {
+	cat, err := LoadDiagnosisCatalog()
+	if err != nil {
+		t.Fatalf("LoadDiagnosisCatalog: %v", err)
+	}
+	kinds, err := ReadDir("diagnosis_fixtures")
+	if err != nil || len(kinds) == 0 {
+		t.Fatalf("ReadDir(diagnosis_fixtures) = %v, %v", kinds, err)
+	}
+	covered := map[string]bool{}
+	for _, kind := range kinds {
+		names, err := ReadDir("diagnosis_fixtures/" + kind)
+		if err != nil {
+			t.Fatalf("ReadDir(%s): %v", kind, err)
+		}
+		for _, n := range names {
+			raw, err := ReadFile("diagnosis_fixtures/" + kind + "/" + n)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var fx struct {
+				Expect struct {
+					Code *string `json:"code"`
+				} `json:"expect"`
+			}
+			if err := json.Unmarshal(raw, &fx); err != nil {
+				t.Fatalf("%s/%s: %v", kind, n, err)
+			}
+			if fx.Expect.Code == nil {
+				continue
+			}
+			if _, ok := cat.Codes[*fx.Expect.Code]; !ok {
+				t.Errorf("%s/%s: unknown code %q", kind, n, *fx.Expect.Code)
+			}
+			covered[*fx.Expect.Code] = true
+		}
+	}
+	for code := range cat.Codes {
+		if !covered[code] {
+			t.Errorf("code %s has no fixture in the snapshot", code)
+		}
+	}
+}
+
+func TestRedactionRulesDecode(t *testing.T) {
+	rules, err := LoadRedactionRules()
+	if err != nil {
+		t.Fatalf("LoadRedactionRules: %v", err)
+	}
+	if rules.Token.Format != "{class}#{hash}" || len(rules.Classes) == 0 || len(rules.Scrubber) == 0 {
+		t.Fatalf("rules decoded incomplete: %+v", rules.Token)
+	}
+	if rules.Scrubber[0].Step != "known_identifiers" {
+		t.Errorf("first scrubber step %q, want known_identifiers", rules.Scrubber[0].Step)
+	}
+}
+
+func TestDecodeVersionedRejectsOtherSchema(t *testing.T) {
+	var d DiagnosisCatalog
+	err := decodeVersioned("diagnosis_catalog.json", []byte(`{"schema_version": 2}`), &d,
+		func() int { return d.SchemaVersion }, DiagnosisCatalogSchemaVersion)
+	if err == nil || !strings.Contains(err.Error(), "schema_version 2, want 1") {
+		t.Fatalf("err = %v, want a schema_version mismatch", err)
+	}
+	if err := decodeVersioned("x.json", []byte(`{`), &d, func() int { return 0 }, 1); err == nil {
+		t.Fatal("malformed document accepted")
 	}
 }
