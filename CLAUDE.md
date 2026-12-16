@@ -16,11 +16,11 @@ There are no external dependencies; the module is a single package at the repo r
 
 ## What this repository is
 
-A **data artifact, not a lookup framework** — this constraint is deliberate and should be preserved. It ships the [openccu-data](https://github.com/SukramJ/openccu-data) metadata extracts (translations, easymodes, MASTER-paramset profiles, curated overlays, device semantics, the WebUI device images under `device_images/250/`) as an embedded Go module. Consumers (primarily [openccu-loom](https://github.com/SukramJ/openccu-loom), `internal/ccudata`) decode the archives themselves and layer lookup semantics on top. Resist adding parsing/lookup logic here; the only typed accessors are `DoorbellModels()` for the small curated `device_semantics.json` and `LoadFeatureCatalog()`, a plain decode of the curated `feature_catalog.json` (validation stays in openccu-data).
+A **data artifact, not a lookup framework** — this constraint is deliberate and should be preserved. It ships the [openccu-data](https://github.com/SukramJ/openccu-data) metadata extracts (translations, easymodes, MASTER-paramset profiles, curated overlays, device semantics, the WebUI device images under `device_images/250/`) as an embedded Go module. Consumers (primarily [openccu-loom](https://github.com/SukramJ/openccu-loom), `internal/ccudata`) decode the archives themselves and layer lookup semantics on top. Resist adding parsing/lookup logic here; the only typed accessors are `DoorbellModels()` for the small curated `device_semantics.json`, `LoadFeatureCatalog()`, a plain decode of the curated `feature_catalog.json`, and `LoadDiagnosisCatalog()` / `LoadRedactionRules()`, plain decodes of the CCU diagnosis contract (validation stays in openccu-data; the `diagnosis_fixtures/` stay raw).
 
 ## Architecture
 
-- `openccudata.go` — the entire API: `ReadFile`/`ReadDir` over an `embed.FS`, plus `SnapshotVersion`, `DoorbellModels()` and `LoadFeatureCatalog()`. The embed uses `//go:embed all:data` — the `all:` prefix is required, otherwise underscore-prefixed files (`profiles/_receiver_type_aliases.json`) are silently dropped.
+- `openccudata.go` — the entire API: `ReadFile`/`ReadDir` over an `embed.FS`, plus `SnapshotVersion`, `DoorbellModels()`, `LoadFeatureCatalog()`, `LoadDiagnosisCatalog()` and `LoadRedactionRules()`. The embed uses `//go:embed all:data` — the `all:` prefix is required, otherwise underscore-prefixed files (`profiles/_receiver_type_aliases.json`) are silently dropped.
 - `data/` — **generated, never hand-edited.** `script/regenerate.sh` deletes and recreates the whole tree from an openccu-data checkout and stamps `const SnapshotVersion` in `openccudata.go` from the checkout's `const.py`.
 - `.github/workflows/regenerate-on-data-release.yml` — openccu-data's release workflow fires `repository_dispatch` (event `data-release`); this regenerates the snapshot and opens a version-bump PR. Manual fallback: `workflow_dispatch` with the release tag. It pushes with `RELEASE_PAT` (not `GITHUB_TOKEN`) so the PR still triggers CI.
 
@@ -30,7 +30,7 @@ Two independent version schemes: module tags are SemVer (`v0.x`), while `Snapsho
 
 ## Licensing split
 
-Code is MIT; the extracted data under `data/` inherits the eQ-3 HomeMatic Software License (free for private and non-commercial use only). Exceptions: `data/translation_custom/*.json` and `data/feature_catalog.json` are hand-curated by the openccu-data maintainers and MIT. See `NOTICE.md` before moving or redistributing data files.
+Code is MIT; the extracted data under `data/` inherits the eQ-3 HomeMatic Software License (free for private and non-commercial use only). Exceptions: `data/translation_custom/*.json`, `data/feature_catalog.json`, `data/diagnosis_catalog.json`, `data/redaction_rules.json` and `data/diagnosis_fixtures/` are hand-curated by the openccu-data maintainers and MIT. See `NOTICE.md` before moving or redistributing data files.
 
 ---
 

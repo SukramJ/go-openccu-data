@@ -24,6 +24,7 @@ Specifically these files:
 - `data/translation_extract.json.gz`
 - `data/device_semantics.json`
 - `data/feature_catalog.json` _(curated catalog, MIT)_
+- `data/diagnosis_catalog.json`, `data/redaction_rules.json`, `data/diagnosis_fixtures/**/*.json` _(curated CCU diagnosis contract, MIT)_
 - `data/translation_custom/*.json` _(curated additions, MIT)_
 - `data/profiles/*.json.gz` (+ `_receiver_type_aliases.json`)
 - `data/device_images/250/**/*.png`
@@ -38,9 +39,11 @@ among the exceptions there. Refer to OpenCCU-Base's `licenses/HMSL2.txt` for
 the full terms — in short: free for private and non-commercial use; commercial
 redistribution requires permission from eQ-3.
 
-The `translation_custom/` files and `feature_catalog.json` are the exceptions
-inside the data tree: they contain hand-curated translation overrides and the
-backend feature catalog authored by the openccu-data maintainers (not
+The `translation_custom/` files, `feature_catalog.json` and the CCU diagnosis
+contract (`diagnosis_catalog.json`, `redaction_rules.json`,
+`diagnosis_fixtures/`) are the exceptions inside the data tree: they contain
+hand-curated translation overrides, the backend feature catalog and the
+diagnosis catalogue authored by the openccu-data maintainers (not
 extracted from OpenCCU-Base) and are released under the MIT License together
 with the rest of the code.
 

@@ -20,6 +20,9 @@ import openccudata "sukramj.dev/go-openccu-data"
 raw, err := openccudata.ReadFile("translation_extract.json.gz")
 models := openccudata.DoorbellModels() // curated device semantics
 cat, err := openccudata.LoadFeatureCatalog() // curated backend feature catalog
+diag, err := openccudata.LoadDiagnosisCatalog() // curated CCU diagnosis codes
+rules, err := openccudata.LoadRedactionRules() // public-report redaction rules
+fx, err := openccudata.ReadDir("diagnosis_fixtures/ccu-reachability") // raw shared fixtures
 ```
 
 Primary consumer:
