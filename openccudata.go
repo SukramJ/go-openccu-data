@@ -5,7 +5,7 @@
 // openccu-data project as a versioned Go artifact: the raw archives
 // (translations, easymodes, MASTER-paramset profiles, curated
 // overlays), the CCU WebUI device images, plus thin typed accessors for the curated
-// device-semantics classifications.
+// device-semantics classifications and the backend feature catalog.
 //
 // The data snapshot under data/ is regenerated on every openccu-data
 // release (see script/regenerate.sh and the repository_dispatch
@@ -21,6 +21,7 @@ package openccudata
 import (
 	"embed"
 	"encoding/json"
+	"fmt"
 	"strings"
 	"sync"
 )
@@ -104,4 +105,89 @@ func DoorbellModels() map[string]struct{} {
 		}
 	})
 	return doorbellSet
+}
+
+// FeatureCatalogSchemaVersion is the feature_catalog.json schema this
+// module decodes.
+const FeatureCatalogSchemaVersion = 1
+
+// Text is a translated string keyed by language ("en", "de").
+type Text map[string]string
+
+// FeatureCatalog mirrors data/feature_catalog.json: the curated
+// catalog of what each backend variant (CCU, OpenCCU, OpenCCU Lite,
+// CCU-Jack, Homegear) offers, per access path ("direct" = aiohomematic,
+// "loom" = openccu-loom). It states what a variant can offer; the
+// runtime state of one installation is the consumer's business.
+type FeatureCatalog struct {
+	SchemaVersion int                       `json:"schema_version"`
+	Paths         map[string]CatalogPath    `json:"paths"`
+	Variants      map[string]CatalogVariant `json:"variants"`
+	Features      []CatalogFeature          `json:"features"`
+}
+
+// CatalogPath names one access path.
+type CatalogPath struct {
+	Name Text `json:"name"`
+}
+
+// CatalogVariant is one system variant and the paths it is reachable on.
+type CatalogVariant struct {
+	Name  Text     `json:"name"`
+	Note  Text     `json:"note,omitempty"`
+	Paths []string `json:"paths"`
+}
+
+// CatalogFeature is one catalog entry. Support holds one cell per
+// "<variant>/<path>" combination listed in Variants.
+type CatalogFeature struct {
+	Key      string                 `json:"key"`
+	Group    string                 `json:"group"`
+	Origin   string                 `json:"origin"`   // "loom" or "catalog"
+	Delivery string                 `json:"delivery"` // push, poll, hybrid, on_demand
+	Name     Text                   `json:"name"`
+	Support  map[string]CatalogCell `json:"support"`
+}
+
+// CatalogCell is the support of one feature on one variant/path.
+type CatalogCell struct {
+	Status   string               `json:"status"` // supported, unsupported, conditional
+	Requires []CatalogRequirement `json:"requires,omitempty"`
+}
+
+// CatalogRequirement is one condition a "conditional" cell depends on.
+// Kind is system, capability, addon, scope, backend or config.
+type CatalogRequirement struct {
+	Kind  string `json:"kind"`
+	Value string `json:"value"`
+	Note  Text   `json:"note,omitempty"`
+}
+
+var (
+	catalogOnce sync.Once
+	catalog     FeatureCatalog
+	catalogErr  error
+)
+
+// LoadFeatureCatalog decodes the embedded feature catalog once. It
+// fails when the document is missing, malformed or of another
+// schema_version; validation of the cells is openccu-data's job.
+// The returned value is shared: callers must not modify it.
+func LoadFeatureCatalog() (FeatureCatalog, error) {
+	catalogOnce.Do(func() {
+		raw, err := ReadFile("feature_catalog.json")
+		if err != nil {
+			catalogErr = err
+			return
+		}
+		if err := json.Unmarshal(raw, &catalog); err != nil {
+			catalogErr = err
+			return
+		}
+		if catalog.SchemaVersion != FeatureCatalogSchemaVersion {
+			catalogErr = fmt.Errorf("feature_catalog.json: schema_version %d, want %d",
+				catalog.SchemaVersion, FeatureCatalogSchemaVersion)
+		}
+	})
+	return catalog, catalogErr
 }
