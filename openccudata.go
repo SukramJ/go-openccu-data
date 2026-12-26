@@ -14,8 +14,8 @@
 // deliberately stays a data artifact, not a lookup framework.
 //
 // Licensing is split: this module's code is MIT; the extracted data
-// inherits the eQ-3 HomeMatic Software License (free for private and
-// non-commercial use). See NOTICE.md.
+// is under the Homematic Software License 2.0 of eQ-3
+// (licenses/HMSL-2.0.txt). See NOTICE.md.
 package openccudata
 
 import (

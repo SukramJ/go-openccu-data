@@ -30,7 +30,7 @@ Two independent version schemes: module tags are SemVer (`v0.x`), while `Snapsho
 
 ## Licensing split
 
-Code is MIT; the extracted data under `data/` inherits the eQ-3 HomeMatic Software License (free for private and non-commercial use only). Exceptions: `data/translation_custom/*.json`, `data/feature_catalog.json`, `data/diagnosis_catalog.json`, `data/redaction_rules.json` and `data/diagnosis_fixtures/` are hand-curated by the openccu-data maintainers and MIT. See `NOTICE.md` before moving or redistributing data files.
+Code is MIT; the extracted data under `data/` is under the Homematic Software License 2.0 of eQ-3 (`licenses/HMSL-2.0.txt`). Exceptions: `data/translation_custom/*.json`, `data/feature_catalog.json`, `data/diagnosis_catalog.json`, `data/redaction_rules.json` and `data/diagnosis_fixtures/` are hand-curated by the openccu-data maintainers and MIT. See `NOTICE.md` before moving or redistributing data files.
 
 ---
 

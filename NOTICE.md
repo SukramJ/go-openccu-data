@@ -35,9 +35,12 @@ copies of `www/config/img/devices/250/` of OpenCCU-Base. They retain the
 licensing of the original upstream sources. Per OpenCCU-Base's
 `licenses/licenses.md`, files are published under the "Homematic Software
 License" version 2.0 (HMSL 2.0) unless stated otherwise; `www/` is not listed
-among the exceptions there. Refer to OpenCCU-Base's `licenses/HMSL2.txt` for
-the full terms — in short: free for private and non-commercial use; commercial
-redistribution requires permission from eQ-3.
+among the exceptions there.
+
+Its text is in [`licenses/HMSL-2.0.txt`](./licenses/HMSL-2.0.txt), unchanged
+from OpenCCU-Base's `licenses/HMSL2.txt`. Whoever receives or uses a copy of
+these files is bound by it, and whoever passes a copy on has to bind the
+recipient to it and to leave its text in place.
 
 The `translation_custom/` files, `feature_catalog.json` and the CCU diagnosis
 contract (`diagnosis_catalog.json`, `redaction_rules.json`,

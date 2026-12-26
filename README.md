@@ -47,6 +47,5 @@ CI regeneration is triggered by openccu-data's release workflow via
 
 ## Licensing
 
-Code is MIT. The extracted data inherits the eQ-3 HomeMatic Software
-License (free for private and non-commercial use) — see
-[`NOTICE.md`](./NOTICE.md).
+Code is MIT. The extracted data is under the Homematic Software License 2.0
+of eQ-3 ([text](./licenses/HMSL-2.0.txt)) — see [`NOTICE.md`](./NOTICE.md).
