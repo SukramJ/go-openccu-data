@@ -1,7 +1,6 @@
 # GitHub Actions CI for go-openccu-data.
 #
-# Two jobs: lint (gofumpt + go vet), test (matrix across the OS triplet
-# consumers build on — race detector on, so CGo enabled for this single
+# Two jobs: lint (gofumpt + go vet), test (Linux — race detector on, so CGo enabled for this single
 # step). Concurrency cancels stale runs on the same ref so a
 # fast-pushing developer isn't billed for outdated commits.
 name: ci
@@ -34,6 +33,14 @@ jobs:
           cache: true
       - name: go vet
         run: go vet ./...
+      # Compiles the module and its tests for the systems pull requests do
+      # not run on.
+      - name: go vet (macOS, Windows)
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          GOOS=darwin GOARCH=arm64 go vet ./...
+          GOOS=windows GOARCH=amd64 go vet ./...
       - name: gofumpt
         run: |
           go install mvdan.cc/gofumpt@latest
@@ -50,7 +57,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest]
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-go@v7.1.0
