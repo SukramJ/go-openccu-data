@@ -73,5 +73,5 @@ secrets, K supply chain.
 
 | # | Slice | Files | Topics | Last audit |
 | --- | --- | --- | --- | --- |
-| 1 | Pipeline and script | `.github/`, `script/`, `Makefile` | F, I, K | |
-| 2 | Module and data | `openccudata.go`, `data/` | F, G | |
+| 1 | Pipeline and script | `.github/`, `script/`, `Makefile` | F, I, K | 2026-12-30, `c39b84d` |
+| 2 | Module and data | `openccudata.go`, `data/` | F, G | 2026-12-30, `c39b84d` |
