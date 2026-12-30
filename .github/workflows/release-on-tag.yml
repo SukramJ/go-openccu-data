@@ -2,15 +2,19 @@ name: "Release: Create from Tag"
 # Creates the GitHub Release for a pushed module tag. The module is
 # consumed via the Go proxy, so there are no build artifacts — the
 # release carries generated notes plus the embedded openccu-data
-# snapshot version.
+# snapshot version. Runs for v* tags; any other tag publishes nothing.
+#
+# Two jobs. `verify` checks out and tests the tagged tree with a read-only
+# token that is not kept in .git/config; `create_release` holds the write
+# token and runs no repository code. Neither restores a Go cache, so nothing
+# a pull request's run wrote can reach the tagged build.
 # yamllint disable-line rule:truthy
 on:
   push:
     tags:
-      - '**'
+      - 'v*'
 
-permissions:
-  contents: write
+permissions: {}
 
 # One concurrent release per tag — re-pushing the same tag overrides
 # the previous in-flight run instead of racing it.
@@ -19,22 +23,56 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  create_release:
+  verify:
     if: github.repository_owner == 'SukramJ'
-    name: Create GitHub Release (${{ github.ref_name }})
+    name: Verify the tagged tree (${{ github.ref_name }})
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history, so origin/main is there for the ancestry check.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Only a commit on main is released: a tag put on a branch commit by
+      # mistake would otherwise be published and, with immutable releases,
+      # frozen.
+      - name: Require the tagged commit on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::${GITHUB_REF_NAME} (${GITHUB_SHA}) is not on main"
+            exit 1
+          fi
 
       - name: Set up Go
-        uses: actions/setup-go@v7.1.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-          cache: true
+          cache: false
 
-      - name: Verify tagged snapshot
-        run: go test ./...
+      - name: Test the tagged tree
+        env:
+          CGO_ENABLED: "0"
+        run: go test -count=1 -timeout=120s ./...
+
+  create_release:
+    name: Create GitHub Release (${{ github.ref_name }})
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The release step gets the token through env; nothing after the
+          # checkout needs it in .git/config.
+          persist-credentials: false
 
       - name: Read embedded snapshot version
         run: |
@@ -42,15 +80,12 @@ jobs:
           [ -n "$SNAPSHOT" ] || { echo "SnapshotVersion not found" >&2; exit 1; }
           echo "SNAPSHOT=${SNAPSHOT}" >> "$GITHUB_ENV"
 
+      # The GitHub CLI on the runner image creates the release: no
+      # third-party action holds the write token.
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3  # v3
-        with:
-          tag_name: ${{ github.ref_name }}
-          name: ${{ github.ref_name }}
-          body: |
-            Embedded data snapshot: openccu-data `${{ env.SNAPSHOT }}`.
-          generate_release_notes: true
-          draft: false
-          prerelease: false
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "$GITHUB_REF_NAME" --generate-notes \
+            --notes "Embedded data snapshot: openccu-data \`${SNAPSHOT}\`."

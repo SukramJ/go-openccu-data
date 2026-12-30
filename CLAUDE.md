@@ -26,7 +26,7 @@ A **data artifact, not a lookup framework** — this constraint is deliberate an
 
 ## Versioning
 
-Two independent version schemes: module tags are SemVer (`v0.x`), while `SnapshotVersion` is the upstream openccu-data CalVer release (e.g. `2026.7.0`) the embedded data was taken from. After a regeneration PR merges, a new module tag is expected; pushing a tag triggers `release-on-tag.yml`, which creates the GitHub Release with the embedded snapshot version in its notes.
+Two independent version schemes: module tags are SemVer (`v0.x`), while `SnapshotVersion` is the upstream openccu-data CalVer release (e.g. `2026.7.0`) the embedded data was taken from. After a regeneration PR merges, a new module tag is expected; pushing a `v*` tag on a commit on `main` triggers `release-on-tag.yml`, which tests the tagged tree and creates the GitHub Release with the embedded snapshot version in its notes.
 
 ## Licensing split
 
