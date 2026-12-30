@@ -3,7 +3,7 @@
 [openccu-data](https://github.com/SukramJ/openccu-data) as a versioned
 Go artifact: the OCCU/OpenCCU metadata extracts (translations,
 easymodes, MASTER-paramset profiles, curated overlays, curated device
-semantics, CCU WebUI device images under `device_images/250/`) embedded into a Go module with thin typed accessors.
+semantics, device images under `device_images/250/`: copies from the CCU WebUI, own drawings for homebrew devices) embedded into a Go module with thin typed accessors.
 
 The snapshot under `data/` is regenerated automatically on every
 openccu-data release (`repository_dispatch` → regenerate workflow →
@@ -52,4 +52,6 @@ Report a vulnerability privately, see [SECURITY.md](./SECURITY.md).
 ## Licensing
 
 Code is MIT. The extracted data is under the Homematic Software License 2.0
-of eQ-3 ([text](./licenses/HMSL-2.0.txt)) — see [`NOTICE.md`](./NOTICE.md).
+of eQ-3 ([text](./licenses/HMSL-2.0.txt)). The curated files and the drawings of
+homebrew devices are MIT, two homebrew images are Apache 2.0
+([text](./licenses/Apache-2.0.txt)) — see [`NOTICE.md`](./NOTICE.md).

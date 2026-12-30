@@ -4,7 +4,8 @@
 // Package openccudata ships the OCCU/OpenCCU metadata extracts of the
 // openccu-data project as a versioned Go artifact: the raw archives
 // (translations, easymodes, MASTER-paramset profiles, curated
-// overlays), the CCU WebUI device images, plus thin typed accessors for the curated
+// overlays), the device images (copies from the CCU WebUI, own drawings
+// for homebrew devices), plus thin typed accessors for the curated
 // device-semantics classifications and the backend feature catalog.
 //
 // The data snapshot under data/ is regenerated on every openccu-data
@@ -15,7 +16,9 @@
 //
 // Licensing is split: this module's code is MIT; the extracted data
 // is under the Homematic Software License 2.0 of eQ-3
-// (licenses/HMSL-2.0.txt). See NOTICE.md.
+// (licenses/HMSL-2.0.txt); the curated files and the drawings of
+// homebrew devices are MIT, two homebrew images are Apache 2.0
+// (licenses/Apache-2.0.txt). See NOTICE.md.
 package openccudata
 
 import (
