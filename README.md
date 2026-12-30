@@ -45,6 +45,10 @@ CI regeneration is triggered by openccu-data's release workflow via
 `repository_dispatch` (event `data-release`); manual fallback:
 `workflow_dispatch` with the release tag.
 
+## Security
+
+Report a vulnerability privately, see [SECURITY.md](./SECURITY.md).
+
 ## Licensing
 
 Code is MIT. The extracted data is under the Homematic Software License 2.0
