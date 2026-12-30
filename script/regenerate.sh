@@ -15,6 +15,14 @@ DATA_SRC="$SRC/openccu_data/data"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
+# Everything is checked before the committed snapshot is touched.
+VERSION="$(sed -n 's/^VERSION: Final = "\(.*\)"$/\1/p' "$SRC/openccu_data/const.py")"
+[ -n "$VERSION" ] || { echo "could not read VERSION from const.py" >&2; exit 1; }
+[[ "$VERSION" =~ ^[0-9]{4}\.[0-9]{1,2}\.[0-9]{1,3}$ ]] || { echo "not a release version in const.py: $VERSION" >&2; exit 1; }
+# cp follows a symbolic link, so the snapshot would hold whatever it names.
+OTHER="$(find "$DATA_SRC" ! -type f ! -type d)"
+[ -z "$OTHER" ] || { echo "not a regular file in openccu-data: $OTHER" >&2; exit 1; }
+
 rm -rf "$ROOT/data"
 mkdir -p "$ROOT/data/profiles" "$ROOT/data/translation_custom"
 cp "$DATA_SRC/translation_extract.json.gz" "$ROOT/data/"
@@ -35,8 +43,6 @@ cp "$DATA_SRC"/translation_custom/*.json "$ROOT/data/translation_custom/"
 # Device images keep their subdirectories (device_icons references coupling/<name>.png).
 cp -R "$DATA_SRC/device_images" "$ROOT/data/"
 
-VERSION="$(sed -n 's/^VERSION: Final = "\(.*\)"$/\1/p' "$SRC/openccu_data/const.py")"
-[ -n "$VERSION" ] || { echo "could not read VERSION from const.py" >&2; exit 1; }
 sed -i.bak "s/^const SnapshotVersion = \".*\"$/const SnapshotVersion = \"$VERSION\"/" "$ROOT/openccudata.go"
 rm -f "$ROOT/openccudata.go.bak"
 
