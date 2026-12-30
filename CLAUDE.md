@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 go test ./...                  # run all tests
 go test -run TestName ./...    # run a single test
 go vet ./...                   # static checks (CI runs this)
-go run mvdan.cc/gofumpt@latest -l .   # CI fails if any file is not gofumpt-formatted
+go run mvdan.cc/gofumpt@v0.12.0 -l .   # CI fails if any file is not gofumpt-formatted
 script/regenerate.sh <path-to-openccu-data-checkout>   # regenerate data/ snapshot
 ```
 

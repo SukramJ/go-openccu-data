@@ -12,6 +12,10 @@ SHELL := /usr/bin/env bash
 GO      ?= go
 GOFUMPT ?= gofumpt
 
+# Pinned to match .github/workflows/ci.yml; raise both together, and commit
+# whatever the new release reformats in the same change.
+GOFUMPT_VERSION ?= v0.12.0
+
 export CGO_ENABLED := 0
 
 # Path to a local openccu-data checkout for snapshot regeneration.
@@ -23,7 +27,7 @@ help: ## show this help
 
 .PHONY: setup
 setup: ## install developer tooling (gofumpt)
-	$(GO) install mvdan.cc/gofumpt@latest
+	$(GO) install mvdan.cc/gofumpt@$(GOFUMPT_VERSION)
 
 .PHONY: test
 test: ## run the full test suite with race detector
