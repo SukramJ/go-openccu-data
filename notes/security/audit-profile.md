@@ -57,7 +57,7 @@ None; `go.mod` has no `require` block.
 | Check | Covers | Does not cover |
 | --- | --- | --- |
 | `openccudata_test.go` | presence and decoding of the documents, schema versions | content of texts and images |
-| CodeQL for Go, golangci-lint | the accessors | workflows, scripts |
+| CodeQL for Go, `go vet`, gofumpt | the accessors | workflows, scripts, known advisories |
 
 ## Accepted by decision
 
