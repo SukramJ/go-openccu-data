@@ -20,14 +20,17 @@ concurrency:
 
 env:
   CGO_ENABLED: "0"
+  # Pinned, not @latest: a new formatter release would rewrap untouched code.
+  # Dependabot does not track it; keep it in step with the Makefile's.
+  GOFUMPT_VERSION: "v0.12.0"
 
 jobs:
   lint:
     name: lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-go@v7.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
           cache: true
@@ -43,7 +46,7 @@ jobs:
           GOOS=windows GOARCH=amd64 go vet ./...
       - name: gofumpt
         run: |
-          go install mvdan.cc/gofumpt@latest
+          go install mvdan.cc/gofumpt@${{ env.GOFUMPT_VERSION }}
           diff=$(gofumpt -l .)
           if [ -n "$diff" ]; then
             echo "::error::gofumpt would rewrite:"
@@ -59,8 +62,8 @@ jobs:
       matrix:
         os: [ubuntu-latest]
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-go@v7.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
           cache: true

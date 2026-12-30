@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 go test ./...                  # run all tests
 go test -run TestName ./...    # run a single test
 go vet ./...                   # static checks (CI runs this)
-go run mvdan.cc/gofumpt@latest -l .   # CI fails if any file is not gofumpt-formatted
+go run mvdan.cc/gofumpt@v0.12.0 -l .   # CI fails if any file is not gofumpt-formatted
 script/regenerate.sh <path-to-openccu-data-checkout>   # regenerate data/ snapshot
 ```
 
@@ -26,7 +26,7 @@ A **data artifact, not a lookup framework** — this constraint is deliberate an
 
 ## Versioning
 
-Two independent version schemes: module tags are SemVer (`v0.x`), while `SnapshotVersion` is the upstream openccu-data CalVer release (e.g. `2026.7.0`) the embedded data was taken from. After a regeneration PR merges, a new module tag is expected; pushing a tag triggers `release-on-tag.yml`, which creates the GitHub Release with the embedded snapshot version in its notes.
+Two independent version schemes: module tags are SemVer (`v0.x`), while `SnapshotVersion` is the upstream openccu-data CalVer release (e.g. `2026.7.0`) the embedded data was taken from. After a regeneration PR merges, a new module tag is expected; pushing a `v*` tag on a commit on `main` triggers `release-on-tag.yml`, which tests the tagged tree and creates the GitHub Release with the embedded snapshot version in its notes.
 
 ## Licensing split
 

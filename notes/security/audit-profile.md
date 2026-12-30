@@ -4,6 +4,8 @@ What a security audit of this library starts from. It is the input of the
 owner's `security-audit` method, which several repositories share and which is
 kept outside this one. The page describes structure, assumptions and decisions.
 It never names an open finding.
+Report a vulnerability as [SECURITY.md](../../SECURITY.md) says; its scope is
+not repeated here.
 
 go-openccu-data is a data artifact: extracts of the openccu-data project,
 embedded in a Go module. It takes no input at run time. What can go wrong is
@@ -32,8 +34,8 @@ delivery, and data a consumer renders or uses as a rule.
 | --- | --- | --- | --- |
 | `data-release` event or manual run | on | a repository token is needed to send it | `.github/workflows/regenerate-on-data-release.yml` |
 | Copy of the snapshot | in that run | fixed list of source paths; tests in the pull request | `script/regenerate.sh` |
-| Tag | maintainers | tests before the release | `.github/workflows/release-on-tag.yml` |
-| Dependency updates | on | non-major only, checks required | `.github/workflows/dependabot-auto-merge.yml` |
+| Tag | maintainers | only a commit on `main`; tests before the release | `.github/workflows/release-on-tag.yml` |
+| Dependency updates | on | Go modules only, non-major, checks required; the owner merges updates of actions | `.github/workflows/dependabot-auto-merge.yml` |
 | Accessors of the module | on | embedded file system, schema version checked | `openccudata.go` |
 
 ## Outbound connections
