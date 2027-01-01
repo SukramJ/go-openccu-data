@@ -52,8 +52,11 @@ jobs:
 
       - name: Regenerate snapshot
         run: |
+          set -euo pipefail
+          cp -R data "$RUNNER_TEMP/data.old"
           make regenerate OPENCCU_DATA=openccu-data
           rm -rf openccu-data
+          go run ./script/datadiff "$RUNNER_TEMP/data.old" data > "$RUNNER_TEMP/dropped.txt"
 
       # Only this step holds the PAT. The branch is pushed under a real
       # identity: a PR created via GITHUB_TOKEN would not trigger the CI
@@ -76,8 +79,42 @@ jobs:
           git commit -s -m "chore(data): regenerate snapshot from openccu-data ${VERSION}"
           gh auth setup-git
           git push -u origin "$BRANCH"
+          {
+            echo "Automated regeneration from the openccu-data \`${DATA_TAG}\` release. Tag a new module version after merge."
+            echo
+            echo "What the snapshot no longer holds; a consumer that uses it shows a raw name or another image:"
+            echo
+            echo '~~~~text'
+            cat "$RUNNER_TEMP/dropped.txt"
+            echo '~~~~'
+          } > "$RUNNER_TEMP/pr-body.md"
           gh pr create --base main \
             --title "chore(data): regenerate snapshot from openccu-data ${VERSION}" \
-            --body "Automated regeneration from the openccu-data \`${DATA_TAG}\` release. Tag a new module version after merge."
+            --body-file "$RUNNER_TEMP/pr-body.md"
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PAT }}
+
+  # Without this the old snapshot stays and nobody hears of it. As in
+  # go-ha-catalog's regenerate-on-ha-release.yml.
+  report-failure:
+    needs: regenerate
+    if: failure() && github.repository_owner == 'SukramJ'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the regeneration issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          TITLE="Regeneration failing"
+          BODY="Regeneration from an openccu-data release failed: ${RUN_URL}"
+          N="$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')"
+          if [ -n "$N" ]; then
+            gh issue comment "$N" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+          fi

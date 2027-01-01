@@ -70,6 +70,27 @@ func TestRegenerateStampsAndCopies(t *testing.T) {
 	}
 }
 
+// A source that lacks a document leaves the committed snapshot alone.
+func TestRegenerateFromAnIncompleteSource(t *testing.T) {
+	for _, missing := range []string{"translation_extract.json.gz", "redaction_rules.json", "device_images"} {
+		t.Run(missing, func(t *testing.T) {
+			repo, src := regenerateFixture(t, "2026.7.0")
+			if err := os.RemoveAll(filepath.Join(src, "openccu_data/data", missing)); err != nil {
+				t.Fatal(err)
+			}
+			if out, err := regenerate(t, repo, src); err == nil {
+				t.Errorf("accepted: %s", out)
+			}
+			if _, err := os.Stat(filepath.Join(repo, "data/old.json")); err != nil {
+				t.Errorf("the committed snapshot was touched: %v", err)
+			}
+			if _, err := os.Stat(filepath.Join(repo, "data.new")); err == nil {
+				t.Error("the incomplete snapshot was left behind")
+			}
+		})
+	}
+}
+
 // TestRegenerateRefuses: a source that is no plain snapshot is refused
 // before the committed one is touched.
 func TestRegenerateRefuses(t *testing.T) {

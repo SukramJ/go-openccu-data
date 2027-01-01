@@ -23,25 +23,31 @@ VERSION="$(sed -n 's/^VERSION: Final = "\(.*\)"$/\1/p' "$SRC/openccu_data/const.
 OTHER="$(find "$DATA_SRC" ! -type f ! -type d)"
 [ -z "$OTHER" ] || { echo "not a regular file in openccu-data: $OTHER" >&2; exit 1; }
 
-rm -rf "$ROOT/data"
-mkdir -p "$ROOT/data/profiles" "$ROOT/data/translation_custom"
-cp "$DATA_SRC/translation_extract.json.gz" "$ROOT/data/"
-cp "$DATA_SRC/easymode_extract.json.gz" "$ROOT/data/"
-cp "$DATA_SRC/device_semantics.json" "$ROOT/data/"
-cp "$DATA_SRC/feature_catalog.json" "$ROOT/data/"
+# The new snapshot is built beside the old one, which it replaces when it is
+# complete.
+NEW="$ROOT/data.new"
+trap 'rm -rf "$NEW"' EXIT
+rm -rf "$NEW"
+mkdir -p "$NEW/profiles" "$NEW/translation_custom"
+cp "$DATA_SRC/translation_extract.json.gz" "$NEW/"
+cp "$DATA_SRC/easymode_extract.json.gz" "$NEW/"
+cp "$DATA_SRC/device_semantics.json" "$NEW/"
+cp "$DATA_SRC/feature_catalog.json" "$NEW/"
 # The CCU diagnosis contract (openccu-loom ADR 0098): catalogue, redaction
 # rules and the shared fixtures, kept in their <kind>/ subdirectories.
 for f in diagnosis_catalog.json redaction_rules.json; do
 	[ -f "$DATA_SRC/$f" ] || { echo "missing in openccu-data: $f" >&2; exit 1; }
-	cp "$DATA_SRC/$f" "$ROOT/data/"
+	cp "$DATA_SRC/$f" "$NEW/"
 done
 [ -d "$DATA_SRC/diagnosis_fixtures" ] || { echo "missing in openccu-data: diagnosis_fixtures/" >&2; exit 1; }
-cp -R "$DATA_SRC/diagnosis_fixtures" "$ROOT/data/"
-cp "$DATA_SRC"/profiles/*.json.gz "$ROOT/data/profiles/"
-cp "$DATA_SRC/profiles/_receiver_type_aliases.json" "$ROOT/data/profiles/"
-cp "$DATA_SRC"/translation_custom/*.json "$ROOT/data/translation_custom/"
+cp -R "$DATA_SRC/diagnosis_fixtures" "$NEW/"
+cp "$DATA_SRC"/profiles/*.json.gz "$NEW/profiles/"
+cp "$DATA_SRC/profiles/_receiver_type_aliases.json" "$NEW/profiles/"
+cp "$DATA_SRC"/translation_custom/*.json "$NEW/translation_custom/"
 # Device images keep their subdirectories (device_icons references coupling/<name>.png).
-cp -R "$DATA_SRC/device_images" "$ROOT/data/"
+cp -R "$DATA_SRC/device_images" "$NEW/"
+rm -rf "$ROOT/data"
+mv "$NEW" "$ROOT/data"
 
 sed -i.bak "s/^const SnapshotVersion = \".*\"$/const SnapshotVersion = \"$VERSION\"/" "$ROOT/openccudata.go"
 rm -f "$ROOT/openccudata.go.bak"

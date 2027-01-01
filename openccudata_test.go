@@ -67,6 +67,11 @@ func TestTranslationExtractDecodes(t *testing.T) {
 // classification.
 func TestDoorbellModelsCuratedSet(t *testing.T) {
 	models := DoorbellModels()
+	models["not a model"] = struct{}{}
+	if _, shared := DoorbellModels()["not a model"]; shared {
+		t.Error("a caller's change reaches the next caller")
+	}
+	delete(models, "not a model")
 	for _, want := range []string{"HM-Sen-DB-PCB", "HmIP-DBB", "HmIP-DSD-PCB"} {
 		if _, ok := models[want]; !ok {
 			t.Errorf("DoorbellModels missing %s", want)
