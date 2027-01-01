@@ -25,6 +25,7 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"strings"
 	"sync"
 )
@@ -90,6 +91,7 @@ var (
 // doorbell semantics (e.g. Home Assistant's standard `ring` event
 // type). Returns an empty set when the embedded document is missing
 // or malformed — callers then fall back to generic button semantics.
+// The set is the caller's own.
 func DoorbellModels() map[string]struct{} {
 	semanticsOnce.Do(func() {
 		doorbellSet = map[string]struct{}{}
@@ -107,7 +109,7 @@ func DoorbellModels() map[string]struct{} {
 			}
 		}
 	})
-	return doorbellSet
+	return maps.Clone(doorbellSet)
 }
 
 // FeatureCatalogSchemaVersion is the feature_catalog.json schema this

@@ -43,7 +43,9 @@ script/regenerate.sh <path-to-openccu-data-checkout>
 
 CI regeneration is triggered by openccu-data's release workflow via
 `repository_dispatch` (event `data-release`); manual fallback:
-`workflow_dispatch` with the release tag.
+`workflow_dispatch` with the release tag. Its pull request lists the files and
+keys the new snapshot dropped (`script/datadiff`); removals come as patch
+releases too. A run that fails opens an issue.
 
 ## Security
 

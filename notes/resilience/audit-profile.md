@@ -79,4 +79,4 @@ Each catalog once in memory. `ReadFile` returns a copy at every call.
 
 | # | Slice (event, process) | Files | Catalogue topics | Last audit |
 | --- | --- | --- | --- | --- |
-| 1 | A consumer is lifted onto a new snapshot | `openccudata.go`, `data/`, `script/regenerate.sh` | A | |
+| 1 | A consumer is lifted onto a new snapshot | `openccudata.go`, `data/`, `script/regenerate.sh` | A | 2027-01-01, on 251ce86 |
