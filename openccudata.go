@@ -32,7 +32,7 @@ import (
 
 // SnapshotVersion is the openccu-data release this data snapshot was
 // generated from. Stamped by script/regenerate.sh.
-const SnapshotVersion = "2026.12.14"
+const SnapshotVersion = "2027.1.0"
 
 // files carries the embedded data snapshot. Exposed through ReadFile
 // so the path layout stays an implementation detail.
